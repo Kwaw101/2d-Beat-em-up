@@ -9,7 +9,7 @@ menu::menu(sf::RenderWindow& window, MaszynaStanow& machine)
 }
 
 void stworzPlikBinarnyMenu() {
-    std::vector<std::string> napisy = { "START", "STEROWANIE", "WYJSCIE" };
+    std::vector<std::string> napisy = { "NEW GAME", "CONTROLS", "QUIT" };
     std::ofstream plik("menu.dat", std::ios::binary);
 
     if (plik.is_open()) {

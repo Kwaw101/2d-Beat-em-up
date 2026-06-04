@@ -10,6 +10,7 @@
 #include "bezdomny.h"
 #include "enemy.h"
 #include "menu.h"
+#include "klasa.h"
 #include <iostream>
 #include <vector>
 
@@ -26,7 +27,7 @@ int main()
     // 3. Dodanie stanu pocz¹tkowego - MENU
     machine.addState(std::make_unique<menu>(window, machine));
 
-    // 4. G£ÓWNA PÊTLA - teraz jest bardzo krótka
+    // 4. G³ówna pêtla
     while (window.isOpen()) {
         machine.processStateChanges();
 

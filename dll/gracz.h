@@ -29,9 +29,11 @@ private:
 	bool combo = false;
 	sf::Vector2f lastMovement;
 	bool attackDamageDealt = false;
+	bool red = false;
+	sf::Clock hurtClock;
 public:
 	gracz(std::string name, int maxHp, std::string fpath, std::string fpathAtak);
-	int takeDmg(int x);
+	float takeDmg(float x);
 	void printStatus() const;
 	void update();
 	void handleInput();

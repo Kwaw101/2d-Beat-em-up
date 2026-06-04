@@ -19,9 +19,15 @@ private:
 
     bool hasDealtDamage;
 
+    int _maxWalkFrames;
+    int _maxAttackFrames;
+    int _maxIdleFrames;
+    int _dmgFrame;
+
 public:
     enemy(std::string pathIdle, std::string pathWalk, std::string pathAttack, std::string pathDead,
-        sf::Vector2f pos, float hpIn, float speedIn, float dmgIn);
+        sf::Vector2f pos, float hpIn, float speedIn, float dmgIn,
+        int maxIdle, int maxWalk, int maxAttack, int dmgFrame, int atkRange);
 
     void update(const sf::Vector2f& playerPos);
     bool getIsAttacking() const { return isAttacking; }
@@ -29,6 +35,7 @@ public:
     float getDamage() const { return damage; }
     bool getHasDealtDamage() const { return hasDealtDamage; }
     void setHasDealtDamage(bool val) { hasDealtDamage = val; }
+    int getDmgFrame() const { return _dmgFrame; }
 
 private:
     void animateWalk();

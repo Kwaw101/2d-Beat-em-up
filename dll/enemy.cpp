@@ -2,7 +2,8 @@
 #include <cmath>
 
 enemy::enemy(std::string pathIdle, std::string pathWalk, std::string pathAttack, std::string pathDead,
-    sf::Vector2f pos, float hpIn, float speedIn, float dmgIn)
+    sf::Vector2f pos, float hpIn, float speedIn, float dmgIn,
+    int maxIdle, int maxWalk, int maxAttack, int dmgFrame, int atkRange)
     : bezdomny(pathIdle, pos)
 {
     textureWalk.loadFromFile(pathWalk);
@@ -13,14 +14,19 @@ enemy::enemy(std::string pathIdle, std::string pathWalk, std::string pathAttack,
     this->moveSpeed = speedIn;
     this->damage = dmgIn;
 
-    this->attackRange = 90.f;
-    this->detectionRange = 800.f;
+    this->_maxIdleFrames = maxIdle;
+    this->_maxWalkFrames = maxWalk;
+    this->_maxAttackFrames = maxAttack;
+    this->_dmgFrame = dmgFrame;
+    this->attackRange = atkRange;
+
+    this->detectionRange = 600.f;
     this->cooldownTime = 1.5f;
 
     this->isAttacking = false;
     this->hasDealtDamage = false;
 
-    sprite.setScale(-3.0f, 3.0f);
+    sprite.setScale(-3.5f, 3.5f);
 }
 
 void enemy::update(const sf::Vector2f& playerPos) {
@@ -47,7 +53,8 @@ void enemy::update(const sf::Vector2f& playerPos) {
     if (isAttacking) {
         animateAttack();
     }
-    else if (absDistance < attackRange) {
+
+    else if (absDistance <= attackRange) {
         if (attackCooldown.getElapsedTime().asSeconds() > cooldownTime) {
             isAttacking = true;
             currentFrame = 0;
@@ -58,7 +65,7 @@ void enemy::update(const sf::Vector2f& playerPos) {
         float direction = (distance > 0) ? 1.f : -1.f;
         sprite.move(direction * moveSpeed, 0.f);
 
-        sprite.setScale(direction * 3.0f, 3.0f);
+        sprite.setScale(direction * 3.5f, 3.5f);
 
         animateWalk();
     }
@@ -74,7 +81,7 @@ void enemy::update(const sf::Vector2f& playerPos) {
 
 void enemy::animateWalk() {
     if (animClock.getElapsedTime().asSeconds() > 0.1f) {
-        currentFrame = (currentFrame + 1) % 10;
+        currentFrame = (currentFrame + 1) % _maxWalkFrames;
         ramka.left = currentFrame * 128;
         sprite.setTexture(textureWalk);
         sprite.setTextureRect(ramka);
@@ -83,9 +90,9 @@ void enemy::animateWalk() {
 }
 
 void enemy::animateAttack() {
-    if (animClock.getElapsedTime().asSeconds() > 0.12f) {
+    if (animClock.getElapsedTime().asSeconds() > 0.1f) {
         currentFrame++;
-        if (currentFrame >= 5) {
+        if (currentFrame >= _maxAttackFrames) {
             isAttacking = false;
             currentFrame = 0;
             attackCooldown.restart();
@@ -99,7 +106,7 @@ void enemy::animateAttack() {
 
 void enemy::animateIdle() {
     if (animClock.getElapsedTime().asSeconds() > 0.2f) {
-        currentFrame = (currentFrame + 1) % 10;
+        currentFrame = (currentFrame + 1) % _maxIdleFrames;
         ramka.left = currentFrame * 128;
         sprite.setTexture(texture);
         sprite.setTextureRect(ramka);

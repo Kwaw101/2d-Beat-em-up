@@ -24,5 +24,7 @@ public:
     sf::FloatRect getBounds() const;
     bool isDeadStatus() const { return isDead; }
     bool getRemoveStatus() const { return remove; }
+    sf::Vector2f getPosition() const {
+        return sprite.getPosition();
+    }
 };
-

@@ -8,6 +8,7 @@ gra::gra(sf::RenderWindow& window, MaszynaStanow& machine)
 
 void gra::init() {
     mapa1.seg("P:\\projekt\\Projekt\\Projekt\\begin.jpg");
+    mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background3.jpg");
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background2.jpg");
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background.jpg");
 
@@ -42,17 +43,31 @@ void gra::handleInput() {
 }
 
 void gra::update(float dt) {
-
     sf::FloatRect przeszkodaDlaGracza(0, 0, 0, 0);
 
     for (int i = 0; i < enemi.size(); i++) {
         enemy* ptrEnemy = dynamic_cast<enemy*>(enemi[i].get());
+
         if (ptrEnemy) ptrEnemy->update(player.getPosition());
         else enemi[i]->update();
 
         if (!enemi[i]->isDeadStatus()) {
             if (player.getBodyBounds().intersects(enemi[i]->getBounds())) {
-                przeszkodaDlaGracza = enemi[i]->getBounds();
+
+                float ruchX = player.getMovement().x;
+                float pozycjaGraczaX = player.getPosition().x;
+                float pozycjaWrogaX = enemi[i]->getPosition().x;
+
+                if (pozycjaWrogaX > pozycjaGraczaX) {
+                    if (ruchX > 0.f) {
+                        przeszkodaDlaGracza = enemi[i]->getBounds();
+                    }
+                }
+                else if (pozycjaWrogaX < pozycjaGraczaX) {
+                    if (ruchX < 0.f) {
+                        przeszkodaDlaGracza = enemi[i]->getBounds();
+                    }
+                }
             }
         }
 
@@ -60,6 +75,19 @@ void gra::update(float dt) {
             if (player.getHitbox().intersects(enemi[i]->getBounds())) {
                 enemi[i]->takeDmg(player.AD());
                 player.setDamageDealt(true);
+            }
+        }
+
+        if (ptrEnemy) {
+            if (ptrEnemy->getIsAttacking() && !ptrEnemy->getHasDealtDamage()) {
+                if (ptrEnemy->getCurrentFrame() == ptrEnemy->getDmgFrame()) {
+                    if (ptrEnemy->getBounds().intersects(player.getBodyBounds())) {
+                        if (player.getPosition().y >= 940.f) {
+                            player.takeDmg(ptrEnemy->getDamage());
+                            ptrEnemy->setHasDealtDamage(true);
+                        }
+                    }
+                }
             }
         }
 
@@ -99,8 +127,24 @@ void gra::update(float dt) {
             player.ustawBariere(mapa2);
 
             enemi.push_back(std::make_unique<enemy>(
-                "homeless_1/Idle_2.png", "Walk.png", "Attack.png", "Dead.png",
-                sf::Vector2f(1200.f, 975.f), 150.f, 2.5f, 15.f
+                "P:\\projekt\\Projekt\\Projekt\\homeless_1/Idle_2.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Walk.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Dead.png",
+                sf::Vector2f(1200.f, 975.f), 50.f, 2.5f, 7.5f,
+                10, 8, 5, 4, 120
+            ));
+            enemi.push_back(std::make_unique<enemy>(
+                "P:\\projekt\\Projekt\\Projekt\\homeless_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Dead.png",
+                sf::Vector2f(1900.f, 975.f), 50.f, 2.5f, 7.5f,
+                7, 8, 10, 7, 150
+            ));
+            enemi.push_back(std::make_unique<enemy>(
+                "P:\\projekt\\Projekt\\Projekt\\City_men_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Dead.png",
+                sf::Vector2f(2600.f, 975.f), 70.f, 2.5f, 7.5f,
+                6, 10, 4, 3, 120
+            ));
+            enemi.push_back(std::make_unique<enemy>(
+                "P:\\projekt\\Projekt\\Projekt\\City_men_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Dead.png",
+                sf::Vector2f(3300.f, 975.f), 70.f, 2.5f, 7.5f,
+                6, 10, 4, 3, 120
             ));
         }
     }
