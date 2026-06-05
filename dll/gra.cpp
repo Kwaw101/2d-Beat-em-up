@@ -1,9 +1,11 @@
 #include "gra.h"
 #include "menu.h"
+#include "GameOver.h"
+#include <iostream>
 
 gra::gra(sf::RenderWindow& window, MaszynaStanow& machine)
     : _window(window), _machine(machine),
-    player("Kiryu", 100, "P:\\projekt\\Projekt\\Projekt\\kiryu.png", "P:\\projekt\\Projekt\\Projekt\\kiryuatak.png") {
+    player("Kiryu", 100.f, "P:\\projekt\\Projekt\\Projekt\\gracz\\kiryu.png", "P:\\projekt\\Projekt\\Projekt\\gracz\\kiryuatak.png") {
 }
 
 void gra::init() {
@@ -11,14 +13,18 @@ void gra::init() {
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background3.jpg");
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background2.jpg");
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background.jpg");
+    mapa3.seg("P:\\projekt\\Projekt\\Projekt\\stage2.jpg");
 
     ground.setSize(sf::Vector2f(mapa2.getDlugosc(), 500.f));
     ground.setFillColor(sf::Color::Black);
     ground.setPosition(0.f, 1000.f);
 
+    if (!_font.loadFromFile("P:\\projekt\\Projekt\\Projekt\\aerial.ttf")) {
+        std::cout << "BLAD: Nie znaleziono pliku czcionki!" << std::endl;
+    }
     _komunikat.setFont(_font);
     _komunikat.setCharacterSize(60);
-    _komunikat.setFillColor(sf::Color::Yellow);
+    _komunikat.setFillColor(sf::Color::White);
     _komunikat.setOutlineColor(sf::Color::Black);
     _komunikat.setOutlineThickness(3.f);
 
@@ -44,6 +50,11 @@ void gra::handleInput() {
 
 void gra::update(float dt) {
     sf::FloatRect przeszkodaDlaGracza(0, 0, 0, 0);
+
+    if (player.getHp() <= 0) {
+        _machine.addState(std::make_unique<GameOver>(_window, _machine), true);
+        return;
+    }
 
     for (int i = 0; i < enemi.size(); i++) {
         enemy* ptrEnemy = dynamic_cast<enemy*>(enemi[i].get());
@@ -104,7 +115,7 @@ void gra::update(float dt) {
     float cameraX = player.getPosition().x;
     if (cameraX < 960.f) cameraX = 960.f;
 
-    float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() : mapa2.getDlugosc();
+    float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() : ((_etap == 2) ? mapa2.getDlugosc() : mapa3.getDlugosc());
     if (cameraX > maxDlugosc - 960.f) cameraX = maxDlugosc - 960.f;
 
     camera.setCenter(cameraX, 540);
@@ -113,7 +124,15 @@ void gra::update(float dt) {
         if (_etap == 1) {
             _wyswietlajKomunikat = true;
             _komunikat.setString("Well done, now go get'em tiger");
-            _komunikat.setPosition(player.getPosition().x - 300.f, 400.f);
+            _komunikat.setPosition(150.f, 100.f);
+            _komunikatTimer.restart();
+        }
+    }
+    if (_etap == 2 && enemi.empty() && !_wyswietlajKomunikat) {
+        if (player.getPosition().x >= 5500.f) {
+            _wyswietlajKomunikat = true;
+            _komunikat.setString("This town never changes...");
+            _komunikat.setPosition(250.f, 100.f);
             _komunikatTimer.restart();
         }
     }
@@ -133,19 +152,32 @@ void gra::update(float dt) {
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\homeless_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Dead.png",
-                sf::Vector2f(1900.f, 975.f), 50.f, 2.5f, 7.5f,
+                sf::Vector2f(2000.f, 975.f), 50.f, 2.5f, 7.5f,
                 7, 8, 10, 7, 150
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\City_men_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Dead.png",
-                sf::Vector2f(2600.f, 975.f), 70.f, 2.5f, 7.5f,
+                sf::Vector2f(2800.f, 975.f), 70.f, 2.5f, 7.5f,
                 6, 10, 4, 3, 120
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\City_men_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Dead.png",
-                sf::Vector2f(3300.f, 975.f), 70.f, 2.5f, 7.5f,
+                sf::Vector2f(3600.f, 975.f), 70.f, 2.5f, 7.5f,
                 6, 10, 4, 3, 120
             ));
+            enemi.push_back(std::make_unique<enemy>(
+                "P:\\projekt\\Projekt\\Projekt\\Raider_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Dead.png",
+                sf::Vector2f(4400.f, 975.f), 70.f, 2.5f, 7.5f,
+                6, 6, 5, 3, 150
+            ));
+        }
+        else if (_etap == 2) {
+            _etap = 3;
+            _wyswietlajKomunikat = false;
+
+            player.setPosition(100.f, 950.f);
+
+            player.ustawBariere(mapa3);
         }
     }
 }
@@ -154,7 +186,8 @@ void gra::draw() {
     _window.setView(camera);
 
     if (_etap == 1) mapa1.draw(_window);
-    else mapa2.draw(_window);
+    else if (_etap == 2) mapa2.draw(_window);
+    else if (_etap == 3) mapa3.draw(_window);
 
     _window.draw(ground);
 
@@ -162,6 +195,7 @@ void gra::draw() {
     player.draw(_window);
 
     if (_wyswietlajKomunikat) {
+        _window.setView(_window.getDefaultView());
         _window.draw(_komunikat);
     }
 }

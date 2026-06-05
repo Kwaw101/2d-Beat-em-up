@@ -2,7 +2,7 @@
 
 void MaszynaStanow::addState(std::unique_ptr<state> newState, bool isReplacing) {
     this->_isAdding = true;
-    this->_isReplacing = isReplacing; // Dodaj to pole do klasy w .h
+    this->_isReplacing = isReplacing;
     this->_newState = std::move(newState);
 }
 

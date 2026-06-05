@@ -53,6 +53,15 @@ void menu::init() {
     _infoText.setCharacterSize(24);
     _infoText.setFillColor(sf::Color(200, 200, 200));
     _infoText.setPosition(100.f, 750.f);
+    
+    if (!muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\Fly.mp3")) {
+        std::cout << "BLAD: Nie znaleziono pliku muzyki menu!" << std::endl;
+    }
+
+    muza.setLoop(true);
+    muza.setVolume(25.f);
+
+    muza.play();
 }
 
 void menu::wczytajNapisyZBin() {

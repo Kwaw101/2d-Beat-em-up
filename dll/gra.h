@@ -13,7 +13,7 @@ private:
     MaszynaStanow& _machine;
 
     gracz player;
-    tlo mapa1, mapa2;
+    tlo mapa1, mapa2, mapa3;
     sf::RectangleShape ground;
     sf::View camera;
     std::vector<std::unique_ptr<bezdomny>> enemi;
@@ -22,6 +22,7 @@ private:
     int _etap = 1;
     sf::Text _komunikat;
     sf::Clock _komunikatTimer;
+    sf::Music muza;
     bool _wyswietlajKomunikat = false;
 
 public:

@@ -90,7 +90,7 @@ void enemy::animateWalk() {
 }
 
 void enemy::animateAttack() {
-    if (animClock.getElapsedTime().asSeconds() > 0.1f) {
+    if (animClock.getElapsedTime().asSeconds() > 0.08f) {
         currentFrame++;
         if (currentFrame >= _maxAttackFrames) {
             isAttacking = false;

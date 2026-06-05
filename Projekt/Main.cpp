@@ -10,7 +10,7 @@
 #include "bezdomny.h"
 #include "enemy.h"
 #include "menu.h"
-#include "klasa.h"
+#include "Title.h"
 #include <iostream>
 #include <vector>
 
@@ -24,8 +24,9 @@ int main()
     MaszynaStanow machine;
     sf::Clock clock;
 
-    // 3. Dodanie stanu pocz¹tkowego - MENU
+    // 3. Dodanie stanu pocz¹tkowego
     machine.addState(std::make_unique<menu>(window, machine));
+    machine.addState(std::make_unique<Title>(window, machine));
 
     // 4. G³ówna pêtla
     while (window.isOpen()) {

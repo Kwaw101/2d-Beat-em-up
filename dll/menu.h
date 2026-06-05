@@ -2,6 +2,7 @@
 #include "state.h"
 #include "MaszynaStanow.h"
 #include <vector>
+#include <SFML/Audio.hpp>
 
 class __declspec(dllexport) menu : public state {
 private:
@@ -9,6 +10,7 @@ private:
     MaszynaStanow& _machine;
     sf::Texture _backgroundTexture;
     sf::Sprite _backgroundSprite;
+    sf::Music muza;
 
     sf::Font _font;
     std::vector<sf::Text> _menuOptions;

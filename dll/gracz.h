@@ -1,13 +1,14 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include "tlo.h"
 enum class Stan { IDLE, BIEG, SKOK, ATAK_1, ATAK_2, ATAK_3, KUCANIE };
 class __declspec(dllexport) gracz
 {
 private:
 	float speed = 5.f;
-	int maxHp;
-	int Hp;
+	float maxHp;
+	float Hp;
 	std::string name;
 	sf::Sprite sprite;
 	sf::Texture texture;
@@ -31,10 +32,15 @@ private:
 	bool attackDamageDealt = false;
 	bool red = false;
 	sf::Clock hurtClock;
+	
+	sf::SoundBuffer punchBuffer;
+	sf::SoundBuffer kickBuffer;
+	sf::Sound punchSound;
+	sf::Sound kickSound;
 public:
-	gracz(std::string name, int maxHp, std::string fpath, std::string fpathAtak);
+	gracz(std::string name, float maxHp, std::string fpath, std::string fpathAtak);
 	float takeDmg(float x);
-	void printStatus() const;
+	float getHp();
 	void update();
 	void handleInput();
 	void draw(sf::RenderWindow& window);

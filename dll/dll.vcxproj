@@ -138,6 +138,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
   <ItemGroup>
     <ClInclude Include="bezdomny.h" />
     <ClInclude Include="enemy.h" />
+    <ClInclude Include="GameOver.h" />
     <ClInclude Include="gra.h" />
     <ClInclude Include="gracz.h" />
     <ClInclude Include="klasa.h" />
@@ -145,17 +146,20 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
     <ClInclude Include="MaszynaStanow.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="state.h" />
+    <ClInclude Include="title.h" />
     <ClInclude Include="tlo.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="bezdomny.cpp" />
     <ClCompile Include="enemy.cpp" />
+    <ClCompile Include="GameOver.cpp" />
     <ClCompile Include="gra.cpp" />
     <ClCompile Include="gracz.cpp" />
     <ClCompile Include="klasa.cpp" />
     <ClCompile Include="MaszynaStanow.cpp" />
     <ClCompile Include="menu.cpp" />
     <ClCompile Include="state.cpp" />
+    <ClCompile Include="title.cpp" />
     <ClCompile Include="tlo.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

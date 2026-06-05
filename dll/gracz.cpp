@@ -3,7 +3,7 @@
 	#include <iostream>
 	#include <SFML/Graphics.hpp>
 
-	gracz::gracz(std::string name, int hp, std::string fpath, std::string fpathAtak) :
+	gracz::gracz(std::string name, float hp, std::string fpath, std::string fpathAtak) :
 		name(name), maxHp(hp), Hp(hp), currentFrame(0), AttackFrame(0), attackDamageDealt(false) {
 		if (texture.loadFromFile(fpath)) {
 			texture.setSmooth(false);
@@ -18,10 +18,21 @@
 			std::cout << "Blad wczytywania: " << fpathAtak << std::endl;
 		}
 		textureAtak.setSmooth(false);
+		if (!punchBuffer.loadFromFile("P:\\projekt\\Projekt\\Projekt\\gracz\\punch.mp3")) {
+			std::cout << "Blad wczytywania: punch.mp3" << std::endl;
+		}
+		punchSound.setBuffer(punchBuffer);
+		punchSound.setVolume(10.f);
+
+		if (!kickBuffer.loadFromFile("P:\\projekt\\Projekt\\Projekt\\gracz\\kick.mp3")) {
+			std::cout << "Blad wczytywania: kick.mp3" << std::endl;
+		}
+		kickSound.setBuffer(kickBuffer);
+		kickSound.setVolume(10.f);
 	}
 
 	float gracz::takeDmg(float dmg) {
-		Hp - dmg;
+		this -> Hp -= dmg;
 		this->red = true;
 		this->sprite.setColor(sf::Color::Red);
 		this->hurtClock.restart();
@@ -32,8 +43,8 @@
 		window.draw(sprite);
 	}
 
-	void gracz::printStatus() const {
-		std::cout << name << Hp;
+	float gracz::getHp() {
+		return Hp;
 	}
 
 	sf::Vector2f gracz::getPosition() {
@@ -75,7 +86,7 @@
 						obecnyStan = Stan::ATAK_2;
 						AttackFrame = 0;
 						combo = false;
-						attackDamageDealt = false; // RESET FLAGI DLA COMBO
+						attackDamageDealt = false;
 					}
 					else {
 						obecnyStan = Stan::IDLE;
@@ -118,7 +129,7 @@
 						obecnyStan = Stan::ATAK_3;
 						AttackFrame = 0;
 						combo = false;
-						attackDamageDealt = false; // RESET FLAGI DLA COMBO
+						attackDamageDealt = false;
 					}
 					else {
 						obecnyStan = Stan::IDLE;
@@ -214,20 +225,23 @@
 			obecnyStan = Stan::ATAK_2;
 			attackClock.restart();
 			AttackFrame = 0;
-			attackDamageDealt = false; // NOWY ATAK
+			attackDamageDealt = false;
+			punchSound.play();
 		}
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::K) && obecnyStan == Stan::IDLE) {
 			obecnyStan = Stan::ATAK_3;
 			attackClock.restart();
 			AttackFrame = 0;
-			attackDamageDealt = false; // NOWY ATAK
+			attackDamageDealt = false;
+			kickSound.play();
 		}
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::J) && obecnyStan != Stan::ATAK_1) {
 			if (obecnyStan == Stan::IDLE || obecnyStan == Stan::BIEG) {
 				obecnyStan = Stan::ATAK_1;
 				attackClock.restart();
 				AttackFrame = 0;
-				attackDamageDealt = false; // NOWY ATAK
+				attackDamageDealt = false;
+				punchSound.play();
 			}
 			else if (obecnyStan == Stan::ATAK_1 || obecnyStan == Stan::ATAK_2) {
 				combo = true;
@@ -259,7 +273,8 @@
 				obecnyStan = Stan::ATAK_1;
 				attackClock.restart();
 				AttackFrame = 0;
-				attackDamageDealt = false; // NOWY ATAK
+				attackDamageDealt = false;
+				punchSound.play();
 			}
 			else {
 				obecnyStan = Stan::KUCANIE;
@@ -338,7 +353,7 @@
 			return 5.0f;
 		}
 		if (obecnyStan == Stan::ATAK_3) {
-			return 12.5f;
+			return 15.f;
 		}
-		return 7.5f;
+		return 10.f;
 	}
