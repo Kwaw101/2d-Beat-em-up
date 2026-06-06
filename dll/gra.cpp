@@ -1,6 +1,8 @@
 #include "gra.h"
 #include "menu.h"
 #include "GameOver.h"
+#include "gracz.h"
+#include "MiniBoss.h"
 #include <iostream>
 
 gra::gra(sf::RenderWindow& window, MaszynaStanow& machine)
@@ -14,6 +16,7 @@ void gra::init() {
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background2.jpg");
     mapa2.seg("P:\\projekt\\Projekt\\Projekt\\background.jpg");
     mapa3.seg("P:\\projekt\\Projekt\\Projekt\\stage2.jpg");
+    mapa4.seg("P:\\projekt\\Projekt\\Projekt\\stage3.jpg");
 
     ground.setSize(sf::Vector2f(mapa2.getDlugosc(), 500.f));
     ground.setFillColor(sf::Color::Black);
@@ -27,6 +30,31 @@ void gra::init() {
     _komunikat.setFillColor(sf::Color::White);
     _komunikat.setOutlineColor(sf::Color::Black);
     _komunikat.setOutlineThickness(3.f);
+
+    if (!avatarTexture.loadFromFile("P:\\projekt\\Projekt\\Projekt\\gracz\\avatar.png")) {
+        std::cout << "BLAD: Nie znaleziono pliku avatar.png!" << std::endl;
+    }
+    avatarSprite.setTexture(avatarTexture);
+    avatarSprite.setPosition(20.f, 20.f);
+    avatarSprite.setScale(0.8f, 0.8f);
+    hpBarOuter.setSize(sf::Vector2f(400.f, 35.f));
+    hpBarOuter.setFillColor(sf::Color(50, 0, 0));
+    hpBarOuter.setOutlineColor(sf::Color::Black);
+    hpBarOuter.setOutlineThickness(2.f);
+    hpBarOuter.setPosition(150.f, 40.f);
+    hpBarInner.setSize(sf::Vector2f(400.f, 35.f));
+    hpBarInner.setFillColor(sf::Color(200, 0, 0));
+    hpBarInner.setPosition(150.f, 40.f);
+
+    enemyHpBarOuter.setSize(sf::Vector2f(400.f, 25.f));
+    enemyHpBarOuter.setFillColor(sf::Color(40, 40, 40));
+    enemyHpBarOuter.setOutlineColor(sf::Color::Black);
+    enemyHpBarOuter.setOutlineThickness(2.f);
+    enemyHpBarOuter.setPosition(1400.f, 85.f);
+    enemyHpBarInner.setSize(sf::Vector2f(400.f, 25.f));
+    enemyHpBarInner.setFillColor(sf::Color(200, 100, 0));
+    enemyHpBarInner.setPosition(1400.f, 85.f);
+    aktywnieAttakowanyWrog = nullptr;
 
     _etap = 1;
     player.ustawBariere(mapa1);
@@ -86,6 +114,12 @@ void gra::update(float dt) {
             if (player.getHitbox().intersects(enemi[i]->getBounds())) {
                 enemi[i]->takeDmg(player.AD());
                 player.setDamageDealt(true);
+
+                enemy* uderzonyWrog = dynamic_cast<enemy*>(enemi[i].get());
+                if (uderzonyWrog) {
+                    aktywnieAttakowanyWrog = uderzonyWrog;
+                    enemyHpBarTimer.restart();
+                }
             }
         }
 
@@ -112,10 +146,29 @@ void gra::update(float dt) {
     player.moveIfPossible(player.getMovement(), przeszkodaDlaGracza);
     player.update();
 
+    float hpProcent = player.getHp() / 100.f;
+    if (hpProcent < 0.f) hpProcent = 0.f;
+    hpBarInner.setSize(sf::Vector2f(400.f * hpProcent, 35.f));
+
+    if (aktywnieAttakowanyWrog != nullptr) {
+        if (aktywnieAttakowanyWrog->isDeadStatus() || enemyHpBarTimer.getElapsedTime().asSeconds() > 4.0f) {
+            aktywnieAttakowanyWrog = nullptr;
+        }
+        else {
+            float enemyHpProcent = aktywnieAttakowanyWrog->getHp() / aktywnieAttakowanyWrog->getMaxHp();
+            if (enemyHpProcent < 0.f) enemyHpProcent = 0.f;
+
+            enemyHpBarInner.setSize(sf::Vector2f(400.f * enemyHpProcent, 25.f));
+
+        }
+    }
+
     float cameraX = player.getPosition().x;
     if (cameraX < 960.f) cameraX = 960.f;
 
-    float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() : ((_etap == 2) ? mapa2.getDlugosc() : mapa3.getDlugosc());
+    float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() :
+        (_etap == 2) ? mapa2.getDlugosc() :
+        (_etap == 3) ? mapa3.getDlugosc() : mapa4.getDlugosc();
     if (cameraX > maxDlugosc - 960.f) cameraX = maxDlugosc - 960.f;
 
     camera.setCenter(cameraX, 540);
@@ -133,6 +186,14 @@ void gra::update(float dt) {
             _wyswietlajKomunikat = true;
             _komunikat.setString("This town never changes...");
             _komunikat.setPosition(250.f, 100.f);
+            _komunikatTimer.restart();
+        }
+    }
+    if (enemi.empty() && !_wyswietlajKomunikat) {
+        if (_etap == 3) {
+            _wyswietlajKomunikat = true;
+            _komunikat.setString("Well done, now go get'em tiger");
+            _komunikat.setPosition(150.f, 100.f);
             _komunikatTimer.restart();
         }
     }
@@ -178,6 +239,22 @@ void gra::update(float dt) {
             player.setPosition(100.f, 950.f);
 
             player.ustawBariere(mapa3);
+
+            enemi.push_back(std::make_unique<MiniBoss>(
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Idle.png",
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Walk.png",
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Attack_1.png",
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Attack_2.png",
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Attack_3.png",
+                "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Dead.png",
+                sf::Vector2f(1200.f, 975.f), 150.f, 2.75f, 15.f
+            ));
+        }
+        else if (_etap == 3) {
+            _etap = 4;
+            _wyswietlajKomunikat = false;
+            player.setPosition(100.f, 950.f);
+            player.ustawBariere(mapa4);
         }
     }
 }
@@ -188,11 +265,24 @@ void gra::draw() {
     if (_etap == 1) mapa1.draw(_window);
     else if (_etap == 2) mapa2.draw(_window);
     else if (_etap == 3) mapa3.draw(_window);
+    else if (_etap == 4) mapa4.draw(_window);
 
     _window.draw(ground);
 
     for (auto& wrog : enemi) wrog->draw(_window);
     player.draw(_window);
+
+    _window.setView(_window.getDefaultView());
+
+    _window.draw(hpBarOuter);
+    _window.draw(hpBarInner);
+    _window.draw(avatarSprite);
+
+    if (aktywnieAttakowanyWrog != nullptr) {
+        _window.draw(enemyHpBarOuter);
+        _window.draw(enemyHpBarInner);
+    }
+
 
     if (_wyswietlajKomunikat) {
         _window.setView(_window.getDefaultView());

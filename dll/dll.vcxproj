@@ -145,6 +145,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
     <ClInclude Include="APi.h" />
     <ClInclude Include="MaszynaStanow.h" />
     <ClInclude Include="menu.h" />
+    <ClInclude Include="MiniBoss.h" />
     <ClInclude Include="state.h" />
     <ClInclude Include="title.h" />
     <ClInclude Include="tlo.h" />
@@ -158,6 +159,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
     <ClCompile Include="klasa.cpp" />
     <ClCompile Include="MaszynaStanow.cpp" />
     <ClCompile Include="menu.cpp" />
+    <ClCompile Include="MiniBoss.cpp" />
     <ClCompile Include="state.cpp" />
     <ClCompile Include="title.cpp" />
     <ClCompile Include="tlo.cpp" />

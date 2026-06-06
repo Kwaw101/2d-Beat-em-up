@@ -11,6 +11,7 @@ enemy::enemy(std::string pathIdle, std::string pathWalk, std::string pathAttack,
     textureDead.loadFromFile(pathDead);
 
     this->hp = hpIn;
+    this->maxHp = hpIn;
     this->moveSpeed = speedIn;
     this->damage = dmgIn;
 
@@ -31,8 +32,8 @@ enemy::enemy(std::string pathIdle, std::string pathWalk, std::string pathAttack,
 
 void enemy::update(const sf::Vector2f& playerPos) {
     if (isDead) {
-        if (deadFrame < 3) {
-            if (deathAnimClock.getElapsedTime().asSeconds() > 0.15f) {
+        if (deadFrame < 5) {
+            if (deathAnimClock.getElapsedTime().asSeconds() > 0.12f) {
                 deadFrame++;
                 ramka.left = deadFrame * 128;
                 sprite.setTextureRect(ramka);
@@ -113,3 +114,6 @@ void enemy::animateIdle() {
         animClock.restart();
     }
 }
+
+float enemy::getHp() const { return hp; }
+float enemy::getMaxHp() const { return maxHp; }

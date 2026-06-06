@@ -37,6 +37,7 @@ private:
 	sf::SoundBuffer kickBuffer;
 	sf::Sound punchSound;
 	sf::Sound kickSound;
+
 public:
 	gracz(std::string name, float maxHp, std::string fpath, std::string fpathAtak);
 	float takeDmg(float x);

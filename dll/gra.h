@@ -13,7 +13,7 @@ private:
     MaszynaStanow& _machine;
 
     gracz player;
-    tlo mapa1, mapa2, mapa3;
+    tlo mapa1, mapa2, mapa3, mapa4;
     sf::RectangleShape ground;
     sf::View camera;
     std::vector<std::unique_ptr<bezdomny>> enemi;
@@ -24,6 +24,16 @@ private:
     sf::Clock _komunikatTimer;
     sf::Music muza;
     bool _wyswietlajKomunikat = false;
+
+    sf::Texture avatarTexture;
+    sf::Sprite avatarSprite;
+    sf::RectangleShape hpBarOuter;
+    sf::RectangleShape hpBarInner;
+
+    sf::RectangleShape enemyHpBarOuter;
+    sf::RectangleShape enemyHpBarInner;
+    enemy* aktywnieAttakowanyWrog = nullptr;
+    sf::Clock enemyHpBarTimer;
 
 public:
     gra(sf::RenderWindow& window, MaszynaStanow& machine);
