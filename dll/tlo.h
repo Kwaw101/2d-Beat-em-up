@@ -18,5 +18,6 @@ public:
 	float getDlugosc() const;
 	tlo(const tlo&) = delete;
 	tlo& operator=(const tlo&) = delete;
+	void ustawSkale(float x, float y);
 };
 

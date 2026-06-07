@@ -25,3 +25,9 @@ void tlo::draw(sf::RenderWindow& window) {
 float tlo::getDlugosc() const {
 	return dlugosc;
 }
+void tlo::ustawSkale(float x, float y) {
+	for (auto& s : sprity) {
+		s.setScale(x, y);
+	}
+	this->dlugosc *= x;
+}

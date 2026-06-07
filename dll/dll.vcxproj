@@ -137,6 +137,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="bezdomny.h" />
+    <ClInclude Include="Boss.h" />
     <ClInclude Include="enemy.h" />
     <ClInclude Include="GameOver.h" />
     <ClInclude Include="gra.h" />
@@ -152,6 +153,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="bezdomny.cpp" />
+    <ClCompile Include="Boss.cpp" />
     <ClCompile Include="enemy.cpp" />
     <ClCompile Include="GameOver.cpp" />
     <ClCompile Include="gra.cpp" />

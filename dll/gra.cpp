@@ -18,6 +18,12 @@ void gra::init() {
     mapa3.seg("P:\\projekt\\Projekt\\Projekt\\stage2.jpg");
     mapa4.seg("P:\\projekt\\Projekt\\Projekt\\stage3.jpg");
 
+    float oryginalnaDlugosc = mapa4.getDlugosc();
+    if (oryginalnaDlugosc > 0.f) {
+        float skalaX = 1920.f / oryginalnaDlugosc;
+        mapa4.ustawSkale(skalaX, 1.f);
+    }
+
     ground.setSize(sf::Vector2f(mapa2.getDlugosc(), 500.f));
     ground.setFillColor(sf::Color::Black);
     ground.setPosition(0.f, 1000.f);
@@ -74,6 +80,16 @@ void gra::handleInput() {
         }
     }
     player.handleInput();
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::E) && sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
+        enemi.clear();
+        aktywnieAttakowanyWrog = nullptr;
+
+        _etap = 4;
+        _wyswietlajKomunikat = false;
+
+        player.setPosition(100.f, 950.f);
+        player.ustawBariere(mapa4);
+    }
 }
 
 void gra::update(float dt) {
@@ -163,12 +179,14 @@ void gra::update(float dt) {
         }
     }
 
-    float cameraX = player.getPosition().x;
-    if (cameraX < 960.f) cameraX = 960.f;
 
     float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() :
         (_etap == 2) ? mapa2.getDlugosc() :
         (_etap == 3) ? mapa3.getDlugosc() : mapa4.getDlugosc();
+
+    float cameraX = player.getPosition().x;
+
+    if (cameraX < 960.f) cameraX = 960.f;
     if (cameraX > maxDlugosc - 960.f) cameraX = maxDlugosc - 960.f;
 
     camera.setCenter(cameraX, 540);
@@ -192,7 +210,7 @@ void gra::update(float dt) {
     if (enemi.empty() && !_wyswietlajKomunikat) {
         if (_etap == 3) {
             _wyswietlajKomunikat = true;
-            _komunikat.setString("Well done, now go get'em tiger");
+            _komunikat.setString("It's time to settle this once and for all");
             _komunikat.setPosition(150.f, 100.f);
             _komunikatTimer.restart();
         }
@@ -247,7 +265,7 @@ void gra::update(float dt) {
                 "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Attack_2.png",
                 "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Attack_3.png",
                 "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Dead.png",
-                sf::Vector2f(1200.f, 975.f), 150.f, 2.75f, 15.f
+                sf::Vector2f(1600.f, 975.f), 150.f, 2.75f, 15.f
             ));
         }
         else if (_etap == 3) {
@@ -255,6 +273,7 @@ void gra::update(float dt) {
             _wyswietlajKomunikat = false;
             player.setPosition(100.f, 950.f);
             player.ustawBariere(mapa4);
+
         }
     }
 }

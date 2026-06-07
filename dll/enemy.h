@@ -40,8 +40,8 @@ public:
     float getHp() const;
     float getMaxHp() const;
 
-private:
-    void animateWalk();
+protected:
+    virtual void animateWalk();
     virtual void animateAttack();
-    void animateIdle();
+    virtual void animateIdle();
 };
