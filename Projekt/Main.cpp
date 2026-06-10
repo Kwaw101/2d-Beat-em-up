@@ -17,7 +17,7 @@
 int main()
 {
     // 1. Inicjalizacja okna
-    sf::RenderWindow window(sf::VideoMode(1920, 1080), "Moja gierka");
+    sf::RenderWindow window(sf::VideoMode(1920, 1080), "Moja gierka"); //sf::Style::Fullscreen
     window.setFramerateLimit(60);
 
     // 2. Inicjalizacja Maszyny Stanów

@@ -3,6 +3,7 @@
 #include "GameOver.h"
 #include "gracz.h"
 #include "MiniBoss.h"
+#include "Boss.h"
 #include <iostream>
 
 gra::gra(sf::RenderWindow& window, MaszynaStanow& machine)
@@ -89,6 +90,13 @@ void gra::handleInput() {
 
         player.setPosition(100.f, 950.f);
         player.ustawBariere(mapa4);
+
+        enemi.push_back(std::make_unique<Boss>(
+            "P:\\projekt\\Projekt\\Projekt\\boss.png",
+            sf::Vector2f(1600.f, 1025.f),
+            500.f, 3.2f, 25.f
+        ));
+
     }
 }
 
@@ -106,8 +114,38 @@ void gra::update(float dt) {
         if (ptrEnemy) ptrEnemy->update(player.getPosition());
         else enemi[i]->update();
 
+        if (ptrEnemy) {
+            if (ptrEnemy->getIsAttacking() && !ptrEnemy->getHasDealtDamage()) {
+                if (ptrEnemy->getCurrentFrame() == ptrEnemy->getDmgFrame()) {
+                    if (ptrEnemy->getBounds().intersects(player.getBodyBounds())) {
+                        if (player.getPosition().y >= 940.f) {
+                            player.takeDmg(ptrEnemy->getDamage());
+                            ptrEnemy->setHasDealtDamage(true);
+                        }
+                    }
+                }
+            }
+        }
+
         if (!enemi[i]->isDeadStatus()) {
             if (player.getBodyBounds().intersects(enemi[i]->getBounds())) {
+
+                Boss* testBoss = dynamic_cast<Boss*>(enemi[i].get());
+                if (testBoss) {
+                    if (!testBoss->getIsAttacking()) {
+                        float pX = player.getPosition().x;
+                        float bX = testBoss->getPosition().x;
+
+                        if (pX < bX) {
+                            player.setPosition(pX - 6.f, player.getPosition().y);
+                            testBoss->setPosition(bX + 6.f, testBoss->getPosition().y);
+                        }
+                        else {
+                            player.setPosition(pX + 6.f, player.getPosition().y);
+                            testBoss->setPosition(bX - 6.f, testBoss->getPosition().y);
+                        }
+                    }
+                }
 
                 float ruchX = player.getMovement().x;
                 float pozycjaGraczaX = player.getPosition().x;
@@ -139,19 +177,6 @@ void gra::update(float dt) {
             }
         }
 
-        if (ptrEnemy) {
-            if (ptrEnemy->getIsAttacking() && !ptrEnemy->getHasDealtDamage()) {
-                if (ptrEnemy->getCurrentFrame() == ptrEnemy->getDmgFrame()) {
-                    if (ptrEnemy->getBounds().intersects(player.getBodyBounds())) {
-                        if (player.getPosition().y >= 940.f) {
-                            player.takeDmg(ptrEnemy->getDamage());
-                            ptrEnemy->setHasDealtDamage(true);
-                        }
-                    }
-                }
-            }
-        }
-
         if (enemi[i]->getRemoveStatus()) {
             enemi.erase(enemi.begin() + i);
             i--;
@@ -175,10 +200,8 @@ void gra::update(float dt) {
             if (enemyHpProcent < 0.f) enemyHpProcent = 0.f;
 
             enemyHpBarInner.setSize(sf::Vector2f(400.f * enemyHpProcent, 25.f));
-
         }
     }
-
 
     float maxDlugosc = (_etap == 1) ? mapa1.getDlugosc() :
         (_etap == 2) ? mapa2.getDlugosc() :
@@ -255,7 +278,6 @@ void gra::update(float dt) {
             _wyswietlajKomunikat = false;
 
             player.setPosition(100.f, 950.f);
-
             player.ustawBariere(mapa3);
 
             enemi.push_back(std::make_unique<MiniBoss>(
@@ -273,7 +295,11 @@ void gra::update(float dt) {
             _wyswietlajKomunikat = false;
             player.setPosition(100.f, 950.f);
             player.ustawBariere(mapa4);
-
+            enemi.push_back(std::make_unique<Boss>(
+                "P:\\projekt\\Projekt\\Projekt\\boss.png",
+                sf::Vector2f(1600.f, 1025.f),
+                500.f, 3.2f, 25.f
+            ));
         }
     }
 }
