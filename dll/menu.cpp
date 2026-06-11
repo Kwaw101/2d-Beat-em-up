@@ -1,5 +1,6 @@
 #include "menu.h"
 #include "gra.h"
+#include "intro.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -35,6 +36,8 @@ std::string menu::wczytajZPliku(std::string sciezka) {
 }
 
 void menu::init() {
+    _startupTimer.restart();
+
     if (!_backgroundTexture.loadFromFile("P:\\projekt\\Projekt\\Projekt\\menu.jpg")) {
         std::cout << "B£¥D: Nie mo¿na wczytaæ menu.jpg" << std::endl;
     }
@@ -54,7 +57,7 @@ void menu::init() {
     _infoText.setFillColor(sf::Color(200, 200, 200));
     _infoText.setPosition(100.f, 750.f);
     
-    if (!muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\Fly.mp3")) {
+    if (!muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\intro.mp3")) {
         std::cout << "BLAD: Nie znaleziono pliku muzyki menu!" << std::endl;
     }
 
@@ -98,6 +101,10 @@ void menu::handleInput() {
     while (_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) _window.close();
 
+        if (_startupTimer.getElapsedTime().asSeconds() < 0.5f) {
+            continue;
+        }
+
         if (event.type == sf::Event::KeyPressed) {
             if (event.key.code == sf::Keyboard::W) {
                 _selectedOption = (_selectedOption - 1 + _menuOptions.size()) % _menuOptions.size();
@@ -105,18 +112,25 @@ void menu::handleInput() {
             if (event.key.code == sf::Keyboard::S) {
                 _selectedOption = (_selectedOption + 1) % _menuOptions.size();
             }
+        }
 
-            if (event.key.code == sf::Keyboard::Enter) {
-                if (event.key.code == sf::Keyboard::Enter) {
-                    if (_selectedOption == 0) {
-                        _machine.addState(std::make_unique<gra>(_window, _machine), true);
-                    }
-                    else if (_selectedOption == 1) {
-                        _infoText.setString(wczytajZPliku("P:\\projekt\\Projekt\\Projekt\\controls.txt"));
-                    }
-                    else if (_selectedOption == 2) {
-                        _window.close();
-                    }
+        if (event.type == sf::Event::KeyReleased) {
+            if (event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space) {
+
+                if (_selectedOption == 0) {
+                    muza.stop();
+
+                    sf::Event czyszczenieBufora;
+                    while (_window.pollEvent(czyszczenieBufora)) {}
+
+                    _machine.addState(std::make_unique<Intro>(_window, _machine), true);
+                    return;
+                }
+                else if (_selectedOption == 1) {
+                    _infoText.setString(wczytajZPliku("P:\\projekt\\Projekt\\Projekt\\controls.txt"));
+                }
+                else if (_selectedOption == 2) {
+                    _window.close();
                 }
             }
         }

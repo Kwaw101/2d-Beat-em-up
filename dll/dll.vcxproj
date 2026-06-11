@@ -142,6 +142,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
     <ClInclude Include="GameOver.h" />
     <ClInclude Include="gra.h" />
     <ClInclude Include="gracz.h" />
+    <ClInclude Include="intro.h" />
     <ClInclude Include="klasa.h" />
     <ClInclude Include="APi.h" />
     <ClInclude Include="MaszynaStanow.h" />
@@ -158,6 +159,7 @@ copy /Y "$(SolutionDir)x64\Debug\*lib" "P:\lib"</Command>
     <ClCompile Include="GameOver.cpp" />
     <ClCompile Include="gra.cpp" />
     <ClCompile Include="gracz.cpp" />
+    <ClCompile Include="intro.cpp" />
     <ClCompile Include="klasa.cpp" />
     <ClCompile Include="MaszynaStanow.cpp" />
     <ClCompile Include="menu.cpp" />

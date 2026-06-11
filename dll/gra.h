@@ -6,6 +6,7 @@
 #include "MaszynaStanow.h"
 #include <vector>
 #include <memory>
+#include <SFML/Audio.hpp>
 
 class __declspec(dllexport) gra : public state {
 private:
@@ -23,7 +24,9 @@ private:
     sf::Text _komunikat;
     sf::Clock _komunikatTimer;
     sf::Music muza;
+
     bool _wyswietlajKomunikat = false;
+    bool _pokazPoczatekEtapu = false;
 
     sf::Texture avatarTexture;
     sf::Sprite avatarSprite;

@@ -138,7 +138,7 @@ void Boss::update(const sf::Vector2f& playerPos) {
         return;
     }
 
-    if (absDistance <= attackRange) {
+    if (absDistance <= 190.f) {
         if (attackCooldown.getElapsedTime().asSeconds() > cooldownTime) {
             isAttacking = true;
             isCastingRanged = false;
@@ -146,7 +146,7 @@ void Boss::update(const sf::Vector2f& playerPos) {
             hasDealtDamage = false;
         }
     }
-    else if (absDistance > attackRange && absDistance <= 600.f) {
+    else if (absDistance > 190.f && absDistance <= 600.f) {
         if (rangedAttackCooldown.getElapsedTime().asSeconds() > rangedCooldownTime) {
             isAttacking = true;
             isCastingRanged = true;
@@ -213,7 +213,7 @@ void Boss::animateWalk() {
 }
 
 void Boss::animateAttack() {
-    if (animClock.getElapsedTime().asSeconds() > 0.1f) {
+    if (animClock.getElapsedTime().asSeconds() > 0.125f) {
         currentFrame++;
 
         int maxFrames = isCastingRanged ? framesRanged.size() : framesMelee.size();
@@ -224,6 +224,12 @@ void Boss::animateAttack() {
             currentFrame = 0;
             attackCooldown.restart();
             return;
+        }
+
+        if (!isCastingRanged) {
+            if (currentFrame == 4 || currentFrame == 8 || currentFrame == 12 || currentFrame == 16) {
+                hasDealtDamage = false;
+            }
         }
 
         if (isCastingRanged) {

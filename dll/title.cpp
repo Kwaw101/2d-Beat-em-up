@@ -32,7 +32,14 @@ void Title::handleInput() {
             _window.close();
         }
 
-        if (event.type == sf::Event::KeyPressed) {
+        // ZMIANA: Z KeyPressed na KeyReleased!
+        if (event.type == sf::Event::KeyReleased) {
+            // Bezpieczne przejœcie z Title do Menu po puszczeniu dowolnego klawisza
+            muza.stop(); // Stop muzyki Title
+
+            sf::Event czyszczenieBufora;
+            while (_window.pollEvent(czyszczenieBufora)) {}
+
             _machine.addState(std::make_unique<menu>(_window, _machine), true);
         }
     }

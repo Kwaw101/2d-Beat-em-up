@@ -67,8 +67,30 @@ void gra::init() {
     player.ustawBariere(mapa1);
     camera.setSize(1920, 1080);
 
-    enemi.push_back(std::make_unique<bezdomny>(
-        "P:\\projekt\\Projekt\\Projekt\\homeless_1\\Idle_2.png", sf::Vector2f(1100.f, 975.f) ));
+    _pokazPoczatekEtapu = true;
+    _komunikat.setString("Before he goes any further,\nhe must prove his strength");
+    _komunikat.setPosition(150.f, 100.f);
+    _komunikatTimer.restart();
+
+    if (!muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\YOUR KNIFE FEELS GOOD.mp3")) {
+        std::cout << "BLAD: Nie znaleziono muzyki dla etapu 1!" << std::endl;
+    }
+    muza.setLoop(true);
+    muza.setVolume(15.f);
+    muza.play();
+
+    enemi.push_back(std::make_unique<enemy>(
+        "P:\\projekt\\Projekt\\Projekt\\homeless_1/Idle_2.png",
+        "P:\\projekt\\Projekt\\Projekt\\homeless_1/Idle_2.png",
+        "P:\\projekt\\Projekt\\Projekt\\homeless_1/Idle_2.png",
+        "P:\\projekt\\Projekt\\Projekt\\homeless_1/Dead.png", 
+        sf::Vector2f(1100.f, 975.f),
+        50.f,
+        0.0f,
+        0.0f,
+        10, 10, 10, 4,
+        0
+    ));
 }
 
 void gra::handleInput() {
@@ -77,7 +99,8 @@ void gra::handleInput() {
         if (event.type == sf::Event::Closed) _window.close();
 
         if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
-            _machine.removeState();
+            muza.stop();
+            _machine.addState(std::make_unique<menu>(_window, _machine), true);
         }
     }
     player.handleInput();
@@ -103,6 +126,12 @@ void gra::handleInput() {
 void gra::update(float dt) {
     sf::FloatRect przeszkodaDlaGracza(0, 0, 0, 0);
 
+    if (_pokazPoczatekEtapu) {
+        if (_komunikatTimer.getElapsedTime().asSeconds() > 3.0f) {
+            _pokazPoczatekEtapu = false;
+        }
+    }
+
     if (player.getHp() <= 0) {
         _machine.addState(std::make_unique<GameOver>(_window, _machine), true);
         return;
@@ -114,12 +143,44 @@ void gra::update(float dt) {
         if (ptrEnemy) ptrEnemy->update(player.getPosition());
         else enemi[i]->update();
 
+        Boss* testBoss = dynamic_cast<Boss*>(enemi[i].get());
+
         if (ptrEnemy) {
             if (ptrEnemy->getIsAttacking() && !ptrEnemy->getHasDealtDamage()) {
-                if (ptrEnemy->getCurrentFrame() == ptrEnemy->getDmgFrame()) {
-                    if (ptrEnemy->getBounds().intersects(player.getBodyBounds())) {
+
+                bool czyToMomentUderzenia = false;
+                float aktualnyDmgCiosu = ptrEnemy->getDamage();
+
+                if (testBoss) {
+                    int klatka = testBoss->getCurrentFrame();
+
+                    if (klatka == 4 || klatka == 8) {
+                        czyToMomentUderzenia = true;
+                        aktualnyDmgCiosu = 10.f;
+                    }
+                    else if (klatka == 4 || klatka == 16) {
+                        czyToMomentUderzenia = true;
+                        aktualnyDmgCiosu = 15.f;
+                    }
+                }
+                else {
+                    if (ptrEnemy->getCurrentFrame() == ptrEnemy->getDmgFrame()) {
+                        czyToMomentUderzenia = true;
+                    }
+                }
+
+                if (czyToMomentUderzenia) {
+                    bool hit = false;
+                    if (testBoss) {
+                        hit = testBoss->getHitbox().intersects(player.getBodyBounds());
+                    }
+                    else {
+                        hit = ptrEnemy->getBounds().intersects(player.getBodyBounds());
+                    }
+
+                    if (hit) {
                         if (player.getPosition().y >= 940.f) {
-                            player.takeDmg(ptrEnemy->getDamage());
+                            player.takeDmg(aktualnyDmgCiosu);
                             ptrEnemy->setHasDealtDamage(true);
                         }
                     }
@@ -128,22 +189,31 @@ void gra::update(float dt) {
         }
 
         if (!enemi[i]->isDeadStatus()) {
-            if (player.getBodyBounds().intersects(enemi[i]->getBounds())) {
 
-                Boss* testBoss = dynamic_cast<Boss*>(enemi[i].get());
-                if (testBoss) {
-                    if (!testBoss->getIsAttacking()) {
-                        float pX = player.getPosition().x;
-                        float bX = testBoss->getPosition().x;
+            bool kolizjaCial = false;
+            sf::FloatRect graniceWroga;
 
-                        if (pX < bX) {
-                            player.setPosition(pX - 6.f, player.getPosition().y);
-                            testBoss->setPosition(bX + 6.f, testBoss->getPosition().y);
-                        }
-                        else {
-                            player.setPosition(pX + 6.f, player.getPosition().y);
-                            testBoss->setPosition(bX - 6.f, testBoss->getPosition().y);
-                        }
+            if (testBoss) {
+                kolizjaCial = player.getBodyBounds().intersects(testBoss->getBodyBounds());
+                graniceWroga = testBoss->getBodyBounds();
+            }
+            else {
+                kolizjaCial = player.getBodyBounds().intersects(enemi[i]->getBounds());
+                graniceWroga = enemi[i]->getBounds();
+            }
+
+            if (kolizjaCial) {
+                if (testBoss && !testBoss->getIsAttacking()) {
+                    float pX = player.getPosition().x;
+                    float bX = testBoss->getPosition().x;
+
+                    if (pX < bX) {
+                        player.setPosition(pX - 5.f, player.getPosition().y);
+                        testBoss->setPosition(bX + 5.f, testBoss->getPosition().y);
+                    }
+                    else {
+                        player.setPosition(pX + 5.f, player.getPosition().y);
+                        testBoss->setPosition(bX - 5.f, testBoss->getPosition().y);
                     }
                 }
 
@@ -153,12 +223,12 @@ void gra::update(float dt) {
 
                 if (pozycjaWrogaX > pozycjaGraczaX) {
                     if (ruchX > 0.f) {
-                        przeszkodaDlaGracza = enemi[i]->getBounds();
+                        przeszkodaDlaGracza = graniceWroga;
                     }
                 }
                 else if (pozycjaWrogaX < pozycjaGraczaX) {
                     if (ruchX < 0.f) {
-                        przeszkodaDlaGracza = enemi[i]->getBounds();
+                        przeszkodaDlaGracza = graniceWroga;
                     }
                 }
             }
@@ -233,7 +303,7 @@ void gra::update(float dt) {
     if (enemi.empty() && !_wyswietlajKomunikat) {
         if (_etap == 3) {
             _wyswietlajKomunikat = true;
-            _komunikat.setString("It's time to settle this once and for all");
+            _komunikat.setString("It's time to settle this");
             _komunikat.setPosition(150.f, 100.f);
             _komunikatTimer.restart();
         }
@@ -249,27 +319,32 @@ void gra::update(float dt) {
 
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\homeless_1/Idle_2.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Walk.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\homeless_1/Dead.png",
-                sf::Vector2f(1200.f, 975.f), 50.f, 2.5f, 7.5f,
+                sf::Vector2f(1200.f, 975.f), 50.f, 2.5f, 5.f,
                 10, 8, 5, 4, 120
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\homeless_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\homeless_2/Dead.png",
-                sf::Vector2f(2000.f, 975.f), 50.f, 2.5f, 7.5f,
+                sf::Vector2f(2000.f, 975.f), 50.f, 2.5f, 5.f,
                 7, 8, 10, 7, 150
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\City_men_2/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_2/Dead.png",
-                sf::Vector2f(2800.f, 975.f), 70.f, 2.5f, 7.5f,
+                sf::Vector2f(2800.f, 975.f), 60.f, 2.5f, 6.25f,
                 6, 10, 4, 3, 120
             ));
             enemi.push_back(std::make_unique<enemy>(
                 "P:\\projekt\\Projekt\\Projekt\\City_men_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Attack.png", "P:\\projekt\\Projekt\\Projekt\\City_men_3/Dead.png",
-                sf::Vector2f(3600.f, 975.f), 70.f, 2.5f, 7.5f,
+                sf::Vector2f(3600.f, 975.f), 60.f, 2.5f, 6.25f,
                 6, 10, 4, 3, 120
             ));
             enemi.push_back(std::make_unique<enemy>(
-                "P:\\projekt\\Projekt\\Projekt\\Raider_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Dead.png",
+                "P:\\projekt\\Projekt\\Projekt\\City_men_1/Idle.png", "P:\\projekt\\Projekt\\Projekt\\City_men_1/Walk.png", "P:\\projekt\\Projekt\\Projekt\\City_men_1/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\City_men_1/Dead.png",
                 sf::Vector2f(4400.f, 975.f), 70.f, 2.5f, 7.5f,
+                6, 6, 5, 3, 135
+            ));
+            enemi.push_back(std::make_unique<enemy>(
+                "P:\\projekt\\Projekt\\Projekt\\Raider_3/Idle.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Walk.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Attack_1.png", "P:\\projekt\\Projekt\\Projekt\\Raider_3/Dead.png",
+                sf::Vector2f(5300.f, 975.f), 70.f, 2.5f, 7.5f,
                 6, 6, 5, 3, 150
             ));
         }
@@ -279,6 +354,10 @@ void gra::update(float dt) {
 
             player.setPosition(100.f, 950.f);
             player.ustawBariere(mapa3);
+
+            muza.stop();
+            if (muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\Fly.mp3")) 
+                muza.play();
 
             enemi.push_back(std::make_unique<MiniBoss>(
                 "P:\\projekt\\Projekt\\Projekt\\Gangsters_2\\Idle.png",
@@ -295,6 +374,11 @@ void gra::update(float dt) {
             _wyswietlajKomunikat = false;
             player.setPosition(100.f, 950.f);
             player.ustawBariere(mapa4);
+
+            muza.stop();
+            if (muza.openFromFile("P:\\projekt\\Projekt\\Projekt\\music\\Destiny.mp3")) 
+                muza.play();
+
             enemi.push_back(std::make_unique<Boss>(
                 "P:\\projekt\\Projekt\\Projekt\\boss.png",
                 sf::Vector2f(1600.f, 1025.f),
@@ -329,7 +413,7 @@ void gra::draw() {
     }
 
 
-    if (_wyswietlajKomunikat) {
+    if (_wyswietlajKomunikat || _pokazPoczatekEtapu) {
         _window.setView(_window.getDefaultView());
         _window.draw(_komunikat);
     }

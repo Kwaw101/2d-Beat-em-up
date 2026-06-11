@@ -44,4 +44,15 @@ public:
         sf::Vector2f pos = sprite.getPosition();
         return sf::FloatRect(pos.x - 35.f, pos.y - 280.f, 70.f, 280.f);
     }
+    sf::FloatRect getHitbox() const {
+        sf::Vector2f pos = sprite.getPosition();
+        float kierunek = (sprite.getScale().x > 0) ? 1.f : -1.f;
+
+        if (kierunek < 0) {
+            return sf::FloatRect(pos.x - 180.f, pos.y - 140.f, 160.f, 80.f);
+        }
+        else {
+            return sf::FloatRect(pos.x + 20.f, pos.y - 140.f, 160.f, 80.f);
+        }
+    }
 };

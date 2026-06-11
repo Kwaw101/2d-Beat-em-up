@@ -11,6 +11,7 @@ private:
     sf::Texture _backgroundTexture;
     sf::Sprite _backgroundSprite;
     sf::Music muza;
+    sf::Clock _startupTimer;
 
     sf::Font _font;
     std::vector<sf::Text> _menuOptions;
