@@ -31,7 +31,7 @@ A classic 2D arcade beat 'em up game inspired by **Streets of Rage** franchise. 
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/2d-Beat-em-up.git
+   git clone [https://github.com/](https://github.com/)<KWaw101>/2d-Beat-em-up.git
    cd 2d-Beat-em-up
    ```
 2. **Open the solution:**
